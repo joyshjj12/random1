@@ -1,0 +1,58 @@
+Step 1: Choose a Python Docker Image
+We’ll use a simple Python web app image hosted on Docker Hub.
+You can use any public Python web app image, such as:
+docker.io/python:3.9-slim
+or for demonstration, use a prebuilt sample (replace <username> with your Docker Hub
+username if using your own image):
+docker.io/dockersamples/flaskapp
+You can verify Docker Hub accessibility by:
+docker pull dockersamples/flaskapp
+🧩 Step 2: Create a Kubernetes Deployment
+Create a file named python-deployment.yaml:
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: python-web-deployment
+labels:
+app: python-web
+spec:
+replicas: 2
+selector:
+matchLabels:
+app: python-web
+template:
+metadata:
+labels:
+app: python-web
+spec:
+containers:
+- name: python-web
+image: dockersamples/flaskapp:latest
+ports:
+- containerPort: 5000
+
+Apply the deployment:
+kubectl apply -f python-deployment.yaml
+Check status:
+kubectl get deployments
+kubectl get pods
+View details:
+kubectl describe deployment python-web-deployment
+🧩 Step 3: Expose Deployment as a Service
+Now expose your Python app using a NodePort Service.
+Create a file python-service.yaml:
+apiVersion: v1
+kind: Service
+metadata:
+name: python-web-service
+spec:
+type: NodePort
+selector:
+app: python-web
+ports:
+- protocol: TCP
+port: 5000
+targetPort: 5000
+Apply it:
+kubectl apply -f python-service.yaml
+Check if the service is created:
